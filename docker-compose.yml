@@ -1,0 +1,36 @@
+# 1er service : Serveur web 
+services:
+  web:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./public:/usr/share/nginx/html
+
+# Deuxième service : Base de données 
+  db:
+    # Télécharge et utilise l'image PostgreSQL en version 16 légère (alpine)
+    image: postgres:16-alpine
+    # Charge des variables de configuration depuis un fichier externe
+    env_file:
+      # Lit le fichier ".env" pour récupérer le nom de la base, l'utilisateur et le mot de passe
+      - .env
+    # Configure la sauvegarde permanente des données de la base
+    volumes:
+      # Sauvegarde le dossier interne des données PostgreSQL dans un espace géré par Doker (Volume nommé)
+      - pg_projet_data:/var/lib/postgresql/data
+    # Connecte la base de données au réseau privé
+    networks:
+      # Rejoint le même réseau que "web" pour qu'ils puissent communiquer sans être exposés à l'extérieur
+      - projet-net
+# Déclare les volumes nommés utilisés par les services ci-dessus
+volumes:
+  # Crée officiellement l'espace de stockage persistant "pg_projet_data" sur votre disque dur
+  pg_projet_data:
+
+# Déclare les réseaux utilisés par les services ci-dessus
+networks:
+  # Crée officiellement le réseau virtuel isolé "projet-net"
+  projet-net:
+    # Utilise le pilote "bridge", qui crée un réseau privé interne entre vos conteneurs sur votre machine
+    driver: bridge
